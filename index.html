@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- version 2026-12-13c -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -1231,7 +1232,8 @@ function cnCard(it, mode){
   const seen = new Set([answer]), P = prompt(it), options = [answer];
   const add = text => { if(options.length < 5 && text && !seen.has(text)){ seen.add(text); options.push(text); } };
   (it.t === "q" ? shuffle(it._a.x).slice(0,2) : shuffle(it.x || []).slice(0,3)).forEach(add);
-  const ok = o => opt(o) !== answer && prompt(o) !== P && !(it.t === "w" && dir === "fr" && o.f === it.f) && !(dir !== "fr" && o.p === it.p && o.z !== it.z && it.t !== "q");
+  const isNum = o => /^\d/.test(o.f || "");   // nombres et prix : seulement entre eux
+  const ok = o => isNum(o) === isNum(it) && opt(o) !== answer && prompt(o) !== P && !(it.t === "w" && dir === "fr" && o.f === it.f) && !(dir !== "fr" && o.p === it.p && o.z !== it.z && it.t !== "q");
   shuffle(pool.filter(o => o.s === it.s && ok(o))).forEach(o => add(opt(o)));
   if(options.length < 5){
     const L = answer.length;
