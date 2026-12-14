@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- version 2026-12-13e -->
+<!-- version 2026-12-13f -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -1089,7 +1089,7 @@ function geoRecordsSection(){
 /* ——— Chinois : cartes, sélection par sections, audio ——— */
 const CN_LENGTHS = [10, 20];
 let cnStats = load("cn-stats", {});            // id → {r: bonnes, w: erreurs, last: 1 ou 0}
-let cnSel = new Set(load("cn-sel", ["q1","q2","q3","q4","q5"]));
+let cnSel = new Set(load("cn-sel2", []));   // rien de coché au départ
 let cnMode = load("cn-mode", "read");          // "read" ou "listen"
 let cnGame = null;
 
@@ -1213,7 +1213,7 @@ function renderCN(){
 function cnToggle(id){
   const node = cnFind(id), leaves = cnLeaves(node), allOn = leaves.every(l => cnSel.has(l));
   leaves.forEach(l => allOn ? cnSel.delete(l) : cnSel.add(l));
-  save("cn-sel", [...cnSel]);
+  save("cn-sel2", [...cnSel]);
   const y = window.scrollY; renderCN(); window.scrollTo(0, y);
 }
 
@@ -1372,7 +1372,7 @@ function cnRecordsSection(){
 
 function cnClick(t){
   if(t.dataset.cnsel){ cnToggle(t.dataset.cnsel); return true; }
-  if("cnnone" in t.dataset){ cnSel.clear(); save("cn-sel", []); const y = window.scrollY; renderCN(); window.scrollTo(0,y); return true; }
+  if("cnnone" in t.dataset){ cnSel.clear(); save("cn-sel2", []); const y = window.scrollY; renderCN(); window.scrollTo(0,y); return true; }
   if(t.dataset.cnmode){ cnMode = t.dataset.cnmode; save("cn-mode", cnMode); const y = window.scrollY; renderCN(); window.scrollTo(0,y); return true; }
   if(t.dataset.cngo){ cnStart(cnItems().filter(it => cnSel.has(it.s)), +t.dataset.cngo); return true; }
   if("cnmist" in t.dataset){ const m = cnMistakes(); cnStart(m, m.length); return true; }
