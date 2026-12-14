@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- version 2026-12-13c -->
+<!-- version 2026-12-13e -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -231,6 +231,10 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .seg button:disabled{opacity:.4}
 .cn-novoice,.cn-empty{font-size:14px;color:var(--ink-soft)}
 .cn-dock .len-row{flex-wrap:wrap}
+.cn-picked{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:14px;color:var(--ink-soft)}
+.cn-picked:empty{display:none}
+.cn-picked b{color:var(--ink);font-weight:600}
+.cn-picked .link{flex:none;font-size:14px}
 
 .cnplay .cn-prompt{padding:14px 0 16px}
 .cn-q{font-size:14px;color:var(--ink-soft);margin-bottom:8px}
@@ -250,6 +254,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .choice.zh span:first-child{font-family:var(--zh);font-size:26px;line-height:1.1}
 .cn-reveal{display:flex;flex-direction:column;gap:2px;border-top:1.5px solid var(--ink);padding:12px 0 14px;margin-bottom:6px}
 .cn-reveal b{font-size:24px;line-height:1.3}
+.cn-pyb{font-family:var(--sans);font-weight:600!important;font-size:20px!important;line-height:1.3}
 .cn-reveal span{font-weight:500;font-size:16px}
 .cn-reveal i{font-style:normal;color:var(--ink-soft);font-size:15px}
 .cn-reveal i.q{font-size:13px;margin-top:4px}
@@ -331,7 +336,7 @@ const CN_TREE = [
 
 const CN_WORDS = {
 v1:[["你好","nǐ hǎo","bonjour"],["您好","nín hǎo","bonjour (poli)"],["谢谢","xièxie","merci"],["不客气","bú kèqi","de rien"],
- ["不谢","bú xiè","de rien (court)"],["对不起","duìbuqǐ","pardon"],["没关系","méi guānxi","ce n’est pas grave"],["再见","zàijiàn","au revoir"],
+ ["不谢","bú xiè","de rien"],["对不起","duìbuqǐ","pardon"],["没关系","méi guānxi","ce n’est pas grave"],["再见","zàijiàn","au revoir"],
  ["请问","qǐngwèn","excusez-moi (pour demander)"],["上课","shàngkè","début du cours"],["下课","xiàkè","fin du cours"],["休息","xiūxi","pause"],
  ["对不对？","duì bu duì?","c’est juste ?"],["对","duì","oui, c’est juste"],["不对","bú duì","non, ce n’est pas juste"],["好的","hǎo de","d’accord"],["没问题","méi wèntí","pas de problème"]],
 v2:[["我","wǒ","je"],["你","nǐ","tu"],["他","tā","il"],["她","tā","elle"],["您","nín","vous (poli)"],["我们","wǒmen","nous"],["你们","nǐmen","vous (pluriel)"],
@@ -355,7 +360,7 @@ v5:[["今天","jīntiān","aujourd’hui"],["明天","míngtiān","demain"],["�
  ["星期六","xīngqīliù","samedi"],["星期天","xīngqītiān","dimanche"],["一月","yī yuè","janvier"],["二月","èr yuè","février"],["三月","sān yuè","mars"],["四月","sì yuè","avril"],
  ["五月","wǔ yuè","mai"],["六月","liù yuè","juin"],["七月","qī yuè","juillet"],["八月","bā yuè","août"],["九月","jiǔ yuè","septembre"],["十月","shí yuè","octobre"],
  ["十一月","shíyī yuè","novembre"],["十二月","shí'èr yuè","décembre"],["号","hào","date (jour du mois)"],["有","yǒu","avoir, il y a"],["没有","méiyǒu","ne pas avoir"],
- ["有课","yǒu kè","avoir cours"],["工作","gōngzuò","travailler"],["做","zuò","faire"],["干","gàn","faire (familier)"],["看书","kàn shū","lire"],["看电视","kàn diànshì","regarder la télé"],
+ ["有课","yǒu kè","avoir cours"],["工作","gōngzuò","travailler"],["做","zuò","faire"],["干","gàn","faire"],["看书","kàn shū","lire"],["看电视","kàn diànshì","regarder la télé"],
  ["上网","shàngwǎng","aller sur internet"],["打游戏","dǎ yóuxì","jouer à des jeux vidéo"],["聊天儿","liáotiānr","bavarder"],["看电影","kàn diànyǐng","voir un film"]],
 v6:[["好","hǎo","bon"],["大","dà","grand"],["小","xiǎo","petit"],["难","nán","difficile"],["容易","róngyì","facile"],["有意思","yǒu yìsi","intéressant"],
  ["没有意思","méiyǒu yìsi","pas intéressant"],["天气","tiānqì","le temps (météo)"],["不错","búcuò","pas mal"],["冷","lěng","froid"],["热","rè","chaud"],
@@ -1184,6 +1189,8 @@ function renderCN(){
   const n = cnCount(), mist = cnMistakes().length, speak = cnCanSpeak();
   if(!speak && cnMode === "listen") cnMode = "read";
   const lens = [...CN_LENGTHS.filter(l => l < n), n].filter(l => l > 0);
+  const picked = [], walk = node => { const st = cnState(node); if(st === "on") picked.push(node.name); else if(st === "some") node.kids.forEach(walk); };
+  CN_TREE.forEach(walk);
   app.innerHTML = `<div class="cn">
     <button class="back" data-home>Retour</button>
     <h1>Chinois</h1>
@@ -1191,6 +1198,7 @@ function renderCN(){
     <ul class="cn-tree">${CN_TREE.map(t => row(t, 0)).join("")}</ul>
     ${mist ? `<button class="link cn-mist" data-cnmist>Revoir mes ${mist} erreur${mist>1?"s":""}</button>` : ""}
     <div class="cn-dock">
+      <div class="cn-picked">${n ? `<p><b>${n} cartes cochées :</b> ${picked.map(esc).join(", ")}</p><button class="link" data-cnnone>Tout décocher</button>` : ""}</div>
       <div class="seg" role="radiogroup" aria-label="Mode">
         <button role="radio" aria-checked="${cnMode==="read"}" class="${cnMode==="read"?"on":""}" data-cnmode="read">Lire</button>
         <button role="radio" aria-checked="${cnMode==="listen"}" class="${cnMode==="listen"?"on":""}" data-cnmode="listen" ${speak?"":"disabled"}>Écouter</button>
@@ -1261,11 +1269,11 @@ function cnRender(fresh){
   }else if(c.dir === "image"){
     prompt = `<figure class="cn-img"><img src="${CN_IMG[it.img]}" alt="Image à décrire"></figure><p class="cn-q">${it.t === "i" && it.s === "i5" ? "Décris l’image." : "Que dis-tu pour cette image ?"}</p>`;
   }else if(c.dir === "question"){
-    prompt = `<p class="cn-q">Question ${it.n} : réponds en phrase complète.</p><p class="cn-py big">${esc(it.qp)}</p><p class="cn-zh small">${esc(it.qz)}</p>${speakBtn()}`;
+    prompt = `<p class="cn-q">Question ${it.n} : réponds en phrase complète.</p><p class="cn-py big">${esc(it.qp)}</p>${speakBtn()}`;
   }else if(c.dir === "fr"){
     prompt = `<p class="cn-q">Comment dit-on en chinois…</p><p class="cn-fr">${esc(it.f)}</p>`;
   }else if(c.dir === "py"){
-    prompt = `<p class="cn-q">Que veut dire…</p><p class="cn-py big">${esc(it.p)}</p><p class="cn-zh small">${esc(it.z)}</p>${speakBtn()}`;
+    prompt = `<p class="cn-q">Que veut dire…</p><p class="cn-py big">${esc(it.p)}</p>${speakBtn()}`;
   }else if(c.dir === "char"){
     prompt = `<p class="cn-q">Que veut dire ce caractère ?</p><p class="cn-zh huge">${esc(it.z)}</p>`;
   }else{
@@ -1288,8 +1296,9 @@ function cnRender(fresh){
   if(answered){
     const a = it.t === "q" ? it._a : null;
     const lines = it.t === "q"
-      ? `<b class="cn-zh">${esc(a.z)}</b><span>${esc(a.p)}</span><i>${esc(a.f)}${a.alt ? ` Aussi accepté : ${esc(a.alt)}` : ""}</i><i class="q">Question : ${esc(it.qp)} (${esc(it.qf)})</i>`
-      : `<b class="cn-zh">${esc(it.z)}</b><span>${esc(it.p)}</span><i>${esc(it.f)}</i>`;
+      ? `<b class="cn-pyb">${esc(a.p)}</b><i>${esc(a.f)}${a.alt ? ` Aussi accepté : ${esc(a.alt)}` : ""}</i><i class="q">Question : ${esc(it.qp)} (${esc(it.qf)})</i>`
+      : it.t === "c" ? `<b class="cn-zh">${esc(it.z)}</b><span>${esc(it.p)}</span><i>${esc(it.f)}</i>`
+      : `<b class="cn-pyb">${esc(it.p)}</b><i>${esc(it.f)}</i>`;
     reveal = `<div class="cn-reveal">${lines}<div class="cn-acts">${cnCanSpeak() ? `<button class="ear mini" data-cnsay="2">Réécouter</button>` : ""}<button class="next" data-cnnext>${g.i === g.cards.length-1 ? "Voir le score" : "Suivante"}</button></div></div>`;
   }
 
@@ -1333,7 +1342,8 @@ function cnFinish(){
   if(g.bestStreak >= 3) verdict += ` Meilleure série : ${g.bestStreak} d’affilée.`;
   const review = missed.length
     ? `<ul class="cn-review">${missed.map(c => { const it = c.it, a = it.t === "q" ? it._a : it;
-        return `<li><b class="cn-zh">${esc(a.z)}</b><span>${esc(a.p)}</span><i>${esc(a.f)}${it.t === "q" ? ` (question ${it.n})` : ""}</i></li>`; }).join("")}</ul>`
+        return it.t === "c" ? `<li><b class="cn-zh">${esc(a.z)}</b><span>${esc(a.p)}</span><i>${esc(a.f)}</i></li>`
+          : `<li><b class="cn-pyb">${esc(a.p)}</b><i>${esc(a.f)}${it.t === "q" ? ` (question ${it.n})` : ""}</i></li>`; }).join("")}</ul>`
     : `<p class="allgood">Aucune erreur.</p>`;
   app.innerHTML = `<div class="result">
     <div class="score">${g.score}</div>
@@ -1362,6 +1372,7 @@ function cnRecordsSection(){
 
 function cnClick(t){
   if(t.dataset.cnsel){ cnToggle(t.dataset.cnsel); return true; }
+  if("cnnone" in t.dataset){ cnSel.clear(); save("cn-sel", []); const y = window.scrollY; renderCN(); window.scrollTo(0,y); return true; }
   if(t.dataset.cnmode){ cnMode = t.dataset.cnmode; save("cn-mode", cnMode); const y = window.scrollY; renderCN(); window.scrollTo(0,y); return true; }
   if(t.dataset.cngo){ cnStart(cnItems().filter(it => cnSel.has(it.s)), +t.dataset.cngo); return true; }
   if("cnmist" in t.dataset){ const m = cnMistakes(); cnStart(m, m.length); return true; }
